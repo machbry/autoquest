@@ -2,9 +2,9 @@
 # The default (last) target is the prd image; `--target dev` adds the dev dependency group
 # (Faker, for the local seed service).
 # A stage, not COPY --from=<image>: Dependabot and the pin test only read FROM lines.
-FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=uv /uv /bin/uv
 # The venv path must match the final image: its scripts hard-code it.
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
@@ -17,7 +17,7 @@ RUN uv sync --locked --no-dev --no-editable --package banking
 FROM build AS build-dev
 RUN uv sync --locked --no-editable --package banking
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 RUN useradd --system --uid 10001 banking
 COPY apps/banking/alembic.ini /app/alembic.ini
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PORT=8000
